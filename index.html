@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>시가서 4부작 마스터 클래스 Quiz</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e67e22;
+            --bg-color: #ecf0f1;
+            --card-bg: #ffffff;
+            --text-color: #34495e;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #eee;
+            border-radius: 3px;
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 0%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .question-section {
+            margin-bottom: 25px;
+        }
+
+        .category-tag {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .option-item:hover {
+            border-color: var(--primary-color);
+            background-color: #f1f3f5;
+        }
+
+        .option-item.correct {
+            border-color: #27ae60;
+            background-color: #d5f5e3;
+            color: #1e8449;
+        }
+
+        .option-item.wrong {
+            border-color: #c0392b;
+            background-color: #fadbd8;
+            color: #922b21;
+        }
+
+        .feedback-section {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #34495e;
+        }
+
+        .btn:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .result-container {
+            text-align: center;
+            display: none;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent-color) 0%, #eee 0%);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            position: relative;
+        }
+        
+        .score-circle::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background-color: white;
+            border-radius: 50%;
+            z-index: 0;
+        }
+        
+        .score-text {
+            position: relative;
+            z-index: 1;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container" id="quiz-container">
+    <header>
+        <h1>The Systematic Scholar's Quiz</h1>
+        <div style="font-size: 0.9rem; color: #7f8c8d;">시가서 4부작: 욥, 시편, 전도서, 아가</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+    </header>
+
+    <div id="quiz-content">
+        <div class="question-section">
+            <span class="category-tag" id="category-tag">Book</span>
+            <div class="question-text" id="question-text">질문이 여기에 표시됩니다.</div>
+            <ul class="options-list" id="options-list">
+                </ul>
+        </div>
+
+        <div class="feedback-section" id="feedback">
+            <strong>Scholar's Note:</strong> <span id="feedback-text"></span>
+        </div>
+
+        <button class="btn" id="next-btn" disabled>다음 문제</button>
+    </div>
+
+    <div class="result-container" id="result-view">
+        <h2>최종 성적표</h2>
+        <div class="score-circle" id="final-score-circle">
+            <span class="score-text" id="final-score">0</span>
+        </div>
+        <p id="result-message">수고하셨습니다!</p>
+        <button class="btn" onclick="location.reload()">다시 도전하기</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        // 욥기 (Job)
+        {
+            category: "Job (욥기)",
+            question: "욥의 친구들이 고수했던 신학적 프레임이자, 욥기를 통해 한계가 드러난 '고전적 지혜'의 원리는 무엇인가?",
+            options: [
+                "언약 신학 (Covenant Theology)",
+                "인과응보 신학 (Retribution Theology)",
+                "종말론적 신학 (Eschatological Theology)",
+                "과정 신학 (Process Theology)"
+            ],
+            correct: 1,
+            rationale: "엘리바스, 빌닷, 소발은 '의인은 복을 받고 악인은 벌을 받는다'는 기계적인 인과응보 교리로 욥의 고난을 정죄했습니다."
+        },
+        {
+            category: "Job (욥기)",
+            question: "폭풍우 가운데 나타나신 하나님이 욥에게 주신 응답의 성격으로 가장 적절한 것은?",
+            options: [
+                "욥의 숨겨진 죄 목록을 나열하며 회개를 촉구하셨다.",
+                "사탄과의 내기 과정을 설명하여 욥을 이해시키셨다.",
+                "고난의 원인을 논리적으로 설명(Explanation)하셨다.",
+                "설명 대신 창조 세계의 광대함(Cosmic Ecology)을 보여주셨다."
+            ],
+            correct: 3,
+            rationale: "하나님은 'Why'를 설명하는 대신, 베헤모스와 리워야단 등 인간의 이해를 넘어서는 창조의 신비를 보여주며 신뢰를 요청하셨습니다."
+        },
+        {
+            category: "Job (욥기)",
+            question: "욥기 42장에서 욥의 회복 과정을 묘사할 때, 단순한 보상을 넘어선 '새로운 정의'의 실현으로 볼 수 있는 행동은?",
+            options: [
+                "이전보다 두 배의 재산을 획득한 것",
+                "자신을 정죄한 친구들을 위해 중보기도하고 딸들에게 기업을 준 것",
+                "오랜 기간 금식하며 성전 건축을 준비한 것",
+                "자신의 고난 체험을 책으로 기록하여 후대에 남긴 것"
+            ],
+            correct: 1,
+            rationale: "어니스트 니콜슨 등은 욥이 가해자(친구)를 위해 기도하고, 가부장제를 넘어 딸들에게 상속을 준 것을 고난 후 재구성된 정의로 봅니다."
+        },
+        {
+            category: "Job (욥기)",
+            question: "욥기 1-2장과 42장의 산문 부분에서 묘사되는 욥의 공간적 위치는 어떻게 변화하는가?",
+            options: [
+                "중심(Center) → 변두리(Margin) → 중심(Center)",
+                "성전 안 → 성전 밖 → 성전 안",
+                "이방 땅 → 예루살렘 → 이방 땅",
+                "지상 → 천상 → 지상"
+            ],
+            correct: 0,
+            rationale: "욥은 동방의 가장 큰 자(중심)에서 성문 밖 재 더미(변두리)로 밀려났다가, 연단을 거쳐 다시 회복되는 공간적 여정을 겪습니다."
+        },
+
+        // 시편 (Psalms)
+        {
+            category: "Psalms (시편)",
+            question: "트렘퍼 롱맨 등 학자들이 시편을 '이것'의 구조에 맞추어 5권으로 편집되었다고 보는 배경이 되는 문헌은?",
+            options: [
+                "선지서 (Prophets)",
+                "모세오경 (Torah)",
+                "지혜서 (Wisdom Books)",
+                "역사서 (History Books)"
+            ],
+            correct: 1,
+            rationale: "시편은 모세오경(Torah)의 5권 구조에 대응하여 편집되었으며, 이는 시편이 단순한 노래집이 아니라 '기도로 드리는 토라'임을 암시합니다."
+        },
+        {
+            category: "Psalms (시편)",
+            question: "시편의 '저주시(Imprecatory Psalms)'를 현대 신학적 관점에서 가장 건전하게 해석한 것은?",
+            options: [
+                "구약의 야만적인 잔재이므로 예배에서 제외해야 한다.",
+                "실제로 원수에게 물리적 보복을 행하라는 명령이다.",
+                "피해자가 폭력을 직접 행사하지 않고 심판권을 하나님께 양도하는 기도이다.",
+                "개인의 사적인 감정 풀이일 뿐 신학적 의미는 없다."
+            ],
+            correct: 2,
+            rationale: "저주시는 피해자가 사적 복수의 칼을 내려놓고, 정의의 집행을 전적으로 하나님께 맡기는 치열한 비폭력 저항의 예배입니다."
+        },
+        {
+            category: "Psalms (시편)",
+            question: "시편 137편과 같이 성전이 없는 '이방 땅(Exile)'에서 부르는 노래가 우리에게 주는 현대적 함의는?",
+            options: [
+                "성전이 없으면 예배가 불가능함을 보여준다.",
+                "디지털 바벨론과 같은 현대의 소외된 공간도 예배의 처소가 될 수 있다.",
+                "특정 장소(예루살렘)로 성지순례를 가야만 함을 강조한다.",
+                "오직 기쁨의 감정만이 예배에 적합함을 가르친다."
+            ],
+            correct: 1,
+            rationale: "시편은 성전이 파괴된 후에도 시간과 마음을 성소로 삼아(Portable Sanctuary), 어디서든 예배할 수 있음을 가르칩니다."
+        },
+        {
+            category: "Psalms (시편)",
+            question: "시편 146-150편(최종 할렐)이 보여주는 예배의 최종적인 지향점은 무엇인가?",
+            options: [
+                "개인의 심리적 평안과 위로",
+                "이스라엘 민족만의 배타적 구원",
+                "모든 호흡 있는 자들과 피조물이 연대하여 드리는 우주적 찬양과 정의",
+                "왕권의 강화와 정치적 안정"
+            ],
+            correct: 2,
+            rationale: "시편의 결론은 개인의 탄식을 넘어, 고아와 과부를 돌보시는 하나님을 온 우주가 찬양하는 공적 정의와 연대로 나아갑니다."
+        },
+
+        // 전도서 (Ecclesiastes)
+        {
+            category: "Ecclesiastes (전도서)",
+            question: "전도서의 핵심 키워드인 '헤벨(Hebel)'의 가장 적절한 의미와 이미지는?",
+            options: [
+                "완전한 무(Nothingness) - 아무 의미도 가치도 없음",
+                "증기(Vapor)/숨 - 실재하지만 잡을 수 없고 일시적인 것",
+                "고통(Suffering) - 인생은 고해(苦海)라는 뜻",
+                "죄(Sin) - 인간의 타락한 본성"
+            ],
+            correct: 1,
+            rationale: "헤벨은 '없음'이 아니라 '입김'이나 '안개'처럼 잠깐 보이다가 사라지며 통제할 수 없는 인생의 속성을 의미합니다."
+        },
+        {
+            category: "Ecclesiastes (전도서)",
+            question: "전도서에서 '해 아래(Under the Sun)'라는 표현이 상징하는 공간적 의미는?",
+            options: [
+                "하나님의 계시가 차단된 채, 인간의 경험과 관찰만으로 돌아가는 폐쇄된 시스템",
+                "하나님의 은혜가 햇빛처럼 비치는 축복의 공간",
+                "이방 민족들이 거주하는 지리적 영역",
+                "농사를 짓기에 적합한 자연 환경"
+            ],
+            correct: 0,
+            rationale: "코헬렛의 실험실인 '해 아래'는 초월적 계시를 괄호 치고 순수 자연신학적 관찰만으로 인생을 탐구하는 한계 상황을 뜻합니다."
+        },
+        {
+            category: "Ecclesiastes (전도서)",
+            question: "트렘퍼 롱맨이 주장한 '액자 구조(Frame Narrative)'에 따르면, 전도서 결론부(12:13-14)의 기능은 무엇인가?",
+            options: [
+                "코헬렛의 허무주의를 전적으로 긍정하며 마무리한다.",
+                "인생에 답이 없음을 인정하고 쾌락을 추구하라고 권한다.",
+                "코헬렛의 회의를 반면교사 삼아 '하나님 경외'라는 수직적 신앙으로 이끈다.",
+                "솔로몬의 지혜가 실패했으므로 다윗의 길로 가라고 지시한다."
+            ],
+            correct: 2,
+            rationale: "프레임 서술자는 아들에게 코헬렛의 실패를 보여주며, 결국 하나님을 경외하고 심판을 기억하는 것만이 헤벨을 극복하는 길임을 가르칩니다."
+        },
+        {
+            category: "Ecclesiastes (전도서)",
+            question: "전도서가 말하는 '심판'과 '죽음(Memento Mori)'의 역설적인 기능은?",
+            options: [
+                "삶의 의욕을 꺾고 염세주의에 빠지게 한다.",
+                "모든 것이 끝이므로 도덕이 필요 없음을 가르친다.",
+                "삶을 '소유'가 아닌 '선물'로 받아들이게 하여 오늘(Carpe Diem)을 하나님 앞에서 누리게 한다.",
+                "내세의 상급만을 바라보며 현실을 부정하게 한다."
+            ],
+            correct: 2,
+            rationale: "죽음과 심판을 인식할 때, 우리는 성취에 대한 집착을 내려놓고 오늘 주어진 일상을 하나님이 주신 선물로 누릴 수 있습니다(Coram Deo)."
+        },
+
+        // 아가 (Song of Songs)
+        {
+            category: "Song of Songs (아가)",
+            question: "트렘퍼 롱맨이 아가서를 부르는 별칭이자, 이 책의 정경적 기능을 가장 잘 설명한 용어는?",
+            options: [
+                "지혜의 왕관 (Crown of Wisdom)",
+                "에로틱 시편 (Erotic Psalter)",
+                "솔로몬의 연가 (Solomonic Ballad)",
+                "광야의 외침 (Voice in Wilderness)"
+            ],
+            correct: 1,
+            rationale: "롱맨은 아가가 창세기 2장의 에덴적 성(Sexuality)을 회복하며, 몸과 욕망을 하나님께 드리는 찬양으로 승화시킨다고 봅니다."
+        },
+        {
+            category: "Song of Songs (아가)",
+            question: "아가서 해석의 역사에서 현대 학자(Collins, Longman 등)들이 제안하는 올바른 해석 순서는?",
+            options: [
+                "알레고리적 의미만 인정하고 문자적 의미는 배제한다.",
+                "문자적 의미(인간의 사랑)를 먼저 긍정하고, 그 기초 위에 알레고리적 의미를 쌓는다.",
+                "문자적 의미만 인정하고 신학적 의미는 없다고 본다.",
+                "이 책은 구약에 속하지 않는 외경으로 취급해야 한다."
+            ],
+            correct: 1,
+            rationale: "성육신 신학에 따라, 실제 남녀의 몸과 사랑(문자적)을 긍정할 때라야 비로소 하나님과 백성의 신비적 연합(알레고리)도 온전히 이해할 수 있습니다."
+        },
+        {
+            category: "Song of Songs (아가)",
+            question: "아가서의 두 주요 공간인 '정원(Garden)'과 '도시(City)'의 대조적인 의미는?",
+            options: [
+                "정원은 타락의 장소이고, 도시는 문명의 장소이다.",
+                "정원은 안전한 친밀함(Intimacy)을, 도시는 부재와 모험(Risk)을 상징한다.",
+                "정원은 남성의 공간이고, 도시는 여성의 공간이다.",
+                "정원은 노동의 공간이고, 도시는 휴식의 공간이다."
+            ],
+            correct: 1,
+            rationale: "연인들은 안전한 정원에서 서로를 누리지만, 때로는 도시의 밤거리로 나가 위험을 감수하며 상대를 찾는 성숙의 과정을 겪습니다."
+        },
+        {
+            category: "Song of Songs (아가)",
+            question: "아가 8장 6절에서 사랑을 '여호와의 불꽃(Shalhevetyah)'이라고 묘사한 신학적 함의는?",
+            options: [
+                "사랑은 인간의 감정이므로 하나님의 거룩함과는 무관하다.",
+                "사랑은 위험하므로 불처럼 멀리해야 한다.",
+                "사랑은 죽음만큼 강하며, 하나님의 속성에 기원한 언약적 능력이다.",
+                "사랑은 일시적으로 타오르다 꺼지는 불장난과 같다."
+            ],
+            correct: 2,
+            rationale: "이 구절은 인간의 사랑이 단순한 생물학적 본능이 아니라, 죽음도 이기지 못하는 하나님의 강력한 언약적 속성에 닿아 있음을 선포합니다."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedOptionIndex = null;
+
+    const quizContent = document.getElementById('quiz-content');
+    const resultView = document.getElementById('result-view');
+    const categoryTag = document.getElementById('category-tag');
+    const questionText = document.getElementById('question-text');
+    const optionsList = document.getElementById('options-list');
+    const feedbackSection = document.getElementById('feedback');
+    const feedbackText = document.getElementById('feedback-text');
+    const nextBtn = document.getElementById('next-btn');
+    const progressBar = document.getElementById('progress');
+
+    function loadQuestion() {
+        const currentData = quizData[currentQuestionIndex];
+        categoryTag.textContent = currentData.category;
+        questionText.textContent = `Q${currentQuestionIndex + 1}. ${currentData.question}`;
+        
+        optionsList.innerHTML = '';
+        currentData.options.forEach((option, index) => {
+            const li = document.createElement('li');
+            li.className = 'option-item';
+            li.textContent = option;
+            li.onclick = () => selectOption(index, li);
+            optionsList.appendChild(li);
+        });
+
+        feedbackSection.style.display = 'none';
+        nextBtn.disabled = true;
+        nextBtn.textContent = "다음 문제";
+        selectedOptionIndex = null;
+        
+        updateProgress();
+    }
+
+    function selectOption(index, element) {
+        if (selectedOptionIndex !== null) return; // 이미 선택했으면 리턴
+
+        selectedOptionIndex = index;
+        const currentData = quizData[currentQuestionIndex];
+        const isCorrect = index === currentData.correct;
+        
+        // 스타일 적용
+        const options = optionsList.children;
+        if (isCorrect) {
+            element.classList.add('correct');
+            score++;
+        } else {
+            element.classList.add('wrong');
+            options[currentData.correct].classList.add('correct'); // 정답 표시
+        }
+
+        // 피드백 표시
+        feedbackText.textContent = currentData.rationale;
+        feedbackSection.style.display = 'block';
+        nextBtn.disabled = false;
+
+        // 마지막 문제면 버튼 텍스트 변경
+        if (currentQuestionIndex === quizData.length - 1) {
+            nextBtn.textContent = "결과 보기";
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        quizContent.style.display = 'none';
+        resultView.style.display = 'block';
+        
+        const finalScoreElem = document.getElementById('final-score');
+        finalScoreElem.textContent = score;
+        
+        const scoreCircle = document.getElementById('final-score-circle');
+        const percentage = (score / quizData.length) * 100;
+        scoreCircle.style.background = `conic-gradient(var(--accent-color) ${percentage}%, #eee ${percentage}%)`;
+
+        const message = document.getElementById('result-message');
+        if (score === quizData.length) {
+            message.textContent = "완벽합니다! 시가서의 영성을 깊이 이해하셨군요.";
+        } else if (score >= quizData.length * 0.7) {
+            message.textContent = "훌륭합니다! 시가서의 지형을 잘 파악하고 계십니다.";
+        } else {
+            message.textContent = "강의를 다시 한 번 복습해 보시면 더 깊은 통찰을 얻으실 수 있습니다.";
+        }
+    }
+
+    function updateProgress() {
+        const percentage = ((currentQuestionIndex) / quizData.length) * 100;
+        progressBar.style.width = `${percentage}%`;
+    }
+
+    nextBtn.addEventListener('click', nextQuestion);
+
+    // 초기 로드
+    loadQuestion();
+</script>
+
+</body>
+</html>
